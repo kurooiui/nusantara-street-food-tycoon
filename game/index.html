@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Nusantara Street Food Tycoon</title>
+<style>
+  :root {
+    --cream: #fff6e5; --paper: #fffdf7; --ink: #3a2418; --terra: #b33a2b;
+    --orange: #e8722a; --amber: #f2a541; --leaf: #4e7a3a; --teal: #2a7f6f;
+    --gold: #f2c94c; --muted: #8a6f5c; --line: #e8d5b5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { max-width: 1280px; margin: 0 auto; padding: 10px 14px 30px; }
+  button { font-family: inherit; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  h2 { margin: 0 0 8px; font-size: 17px; color: var(--terra); }
+
+  /* ---- top strip: money, time and stock in one clear band ---- */
+  #topbar { display: flex; align-items: center; gap: 14px; background: var(--terra);
+    color: #fff; border-radius: 12px; padding: 10px 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: .3px; }
+  .brand svg { width: 34px; height: 34px; }
+  .brand small { display: block; font-size: 11px; font-weight: 600; opacity: .85; letter-spacing: 1.5px; }
+  .stat { background: rgba(255,255,255,.14); border-radius: 8px; padding: 6px 12px; text-align: center; min-width: 92px; }
+  .stat b { display: block; font-size: 17px; }
+  .stat span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: .85; }
+  .stat .negative { color: #ffd2cc; }
+  #topbar .spacer { flex: 1; }
+  .icon-btn { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 600; }
+
+  /* ---- goals ---- */
+  #goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+  .goal { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+    display: flex; align-items: center; gap: 10px; }
+  .goal.done { background: #eef6e4; border-color: var(--leaf); }
+  .goal-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .goal-bar { flex: 1; height: 10px; background: #f0e2c8; border-radius: 6px; overflow: hidden; }
+  .goal-bar span { display: block; height: 100%; background: var(--orange); border-radius: 6px; }
+  .goal.done .goal-bar span { background: var(--leaf); }
+  .goal-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  main { display: grid; grid-template-columns: 1fr 400px; gap: 12px; align-items: start; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+
+  /* ---- event banner ---- */
+  .banner { border-radius: 10px; padding: 9px 12px; font-size: 14px; margin-bottom: 10px;
+    background: #fdf1d7; border: 1px solid var(--amber); }
+  .banner.good { background: #eef6e4; border-color: var(--leaf); }
+  .banner.bad { background: #fdecea; border-color: var(--terra); }
+  .banner.critic, .banner.inspection { background: #e8f0f7; border-color: #5b8db8; }
+
+  /* ---- street plot ---- */
+  #street { position: relative; background: linear-gradient(#ffe9c4, #ffd9a0); border: 2px solid #d9a05b;
+    border-radius: 12px; padding: 10px; }
+  #slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .slot { border-radius: 10px; min-height: 168px; text-align: left; }
+  .slot.empty { border: 2px dashed #b98a4e; background: rgba(255,255,255,.45); color: #7a5a34;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px; }
+  .slot.empty .plus { font-size: 30px; font-weight: 800; line-height: 1; }
+  .slot.empty .hint { font-size: 11px; opacity: .8; }
+  .slot.selected { outline: 3px solid var(--orange); outline-offset: 1px; }
+  .stall { background: var(--paper); border: 2px solid var(--stall, var(--orange)); border-radius: 10px;
+    padding: 8px 10px; height: 100%; display: flex; flex-direction: column; gap: 3px; }
+  .stall-icon { width: 34px; height: 34px; }
+  .stall-icon svg { width: 100%; height: 100%; }
+  .stall-name { font-weight: 800; font-size: 14px; }
+  .lvl { color: var(--amber); letter-spacing: 1px; }
+  .stall-price { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .stall-price button { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line);
+    background: #fff; font-weight: 800; font-size: 14px; }
+  .demand { color: var(--muted); font-size: 11px; }
+  .queue { font-size: 12px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e8d5b5; margin-right: 2px; }
+  .dot.full { background: var(--orange); }
+  .serving { font-size: 12px; color: var(--teal); font-weight: 700; }
+  .serving.idle { color: var(--muted); font-weight: 400; }
+  .stall-today { font-size: 12px; color: var(--muted); }
+  .stall-btns { display: flex; gap: 6px; margin-top: auto; }
+  .maxed { font-size: 11px; color: var(--leaf); font-weight: 700; }
+
+  /* ---- customer lane ---- */
+  #lane-wrap { margin-top: 10px; }
+  #lane-label { font-size: 12px; font-weight: 700; color: #7a5a34; margin-bottom: 2px; }
+  #lane { position: relative; height: 56px; background: #8a6f5c; border-radius: 8px; overflow: hidden;
+    background-image: repeating-linear-gradient(90deg, transparent 0 46px, #fff6e5 46px 52px); }
+  .customer { position: absolute; left: 0; top: 8px; width: 40px; height: 40px; transition: transform .45s linear; }
+  .customer svg { width: 100%; height: 100%; }
+  .customer.leaving { opacity: .55; }
+  #floats { position: absolute; inset: 0; pointer-events: none; }
+  .float { position: absolute; top: 6px; font-weight: 800; font-size: 15px; color: var(--leaf);
+    animation: rise .9s ease-out forwards; text-shadow: 0 1px 0 #fff; }
+  .float.bad { color: var(--terra); }
+  @keyframes rise { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-26px); } }
+
+  /* ---- controls ---- */
+  #controls { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #day-track { flex: 1; min-width: 180px; }
+  #day-label { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  #day-bar-wrap { height: 12px; background: #f0e2c8; border-radius: 6px; overflow: hidden; }
+  #day-bar { height: 100%; background: var(--teal); width: 0; }
+
+  .btn { background: var(--orange); color: #fff; border: none; border-radius: 8px; padding: 8px 12px;
+    font-weight: 700; font-size: 13px; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.gold { background: var(--amber); color: var(--ink); }
+  .btn.big { font-size: 16px; padding: 12px 22px; border-radius: 10px; }
+  .btn.small { padding: 5px 9px; font-size: 12px; }
+
+  /* ---- ledger ---- */
+  .stats-row { display: flex; gap: 16px; font-size: 13px; margin-bottom: 8px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .pos { color: var(--leaf); font-weight: 700; }
+  .neg { color: var(--terra); font-weight: 700; }
+
+  /* ---- sidebar panels ---- */
+  .build-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px;
+    padding: 7px; margin-bottom: 7px; background: #fff; }
+  .build-item.selected { border-color: var(--orange); box-shadow: 0 0 0 2px #ffd9b0; }
+  .build-main { display: flex; gap: 8px; align-items: center; background: none; border: none; padding: 0; text-align: left; flex: 1; }
+  .build-icon { width: 36px; height: 36px; flex: none; }
+  .build-icon svg { width: 100%; height: 100%; }
+  .build-text b { display: block; font-size: 13px; }
+  .build-text i { display: block; font-size: 11px; color: var(--muted); font-style: normal; }
+  .build-stats { font-size: 11px; color: var(--teal); font-weight: 700; }
+  .owned { font-size: 11px; color: var(--leaf); font-weight: 700; }
+  .staff-row { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .staff-text b { display: block; font-size: 13px; }
+  .staff-text i { font-size: 11px; color: var(--muted); font-style: normal; }
+  .staff-ctrl { display: flex; align-items: center; gap: 6px; }
+  .staff-ctrl b { min-width: 16px; text-align: center; }
+  .wage { font-size: 11px; color: var(--muted); }
+  .wages { font-size: 12px; padding-top: 8px; }
+  .up-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .up-row i { display: block; font-size: 11px; color: var(--muted); font-style: normal; }
+  .landmark { background: #fdf1d7; border: 1px dashed var(--amber); border-radius: 10px; padding: 10px; margin-top: 8px; }
+  .landmark.ready { background: #eef6e4; border-color: var(--leaf); }
+  .landmark.built { background: #eef6e4; border-color: var(--leaf); font-weight: 800; color: var(--leaf); }
+  .landmark b { display: block; }
+  .landmark i { display: block; font-size: 11px; color: var(--muted); margin: 3px 0 8px; font-style: normal; }
+  .log-line { font-size: 12px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .log-line.good { color: var(--leaf); }
+  .log-line.bad { color: var(--terra); }
+  #slot-hint { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+  /* ---- overlay screens ---- */
+  #overlay { position: fixed; inset: 0; background: rgba(58,36,24,.72); display: flex; align-items: center;
+    justify-content: center; z-index: 50; padding: 20px; }
+  #overlay.hidden { display: none; }
+  .panel { background: var(--paper); border-radius: 16px; padding: 28px 32px; max-width: 560px; width: 100%;
+    text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: 92vh; overflow: auto; }
+  .panel h1 { font-size: 40px; margin: 6px 0 10px; color: var(--terra); line-height: 1.05; }
+  .panel h2 { font-size: 26px; color: var(--terra); }
+  .title-kicker { font-size: 12px; letter-spacing: 3px; font-weight: 800; color: var(--orange); }
+  .subtitle { font-size: 15px; color: var(--muted); }
+  .title-stats { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 14px 0 18px; }
+  .title-stats span { background: var(--cream); border: 1px solid var(--line); border-radius: 20px; padding: 5px 11px; font-size: 12px; font-weight: 700; }
+  .panel .btn { margin: 4px; }
+  .fine { font-size: 11px; color: var(--muted); margin-top: 14px; }
+  .howto { text-align: left; }
+  .howto ol { text-align: left; font-size: 14px; line-height: 1.55; }
+  .keys { font-size: 13px; background: var(--cream); border-radius: 8px; padding: 8px; }
+  table.summary { margin: 12px auto; max-width: 420px; }
+  table.summary td { font-size: 15px; padding: 7px 8px; }
+  .event-line { font-size: 14px; }
+  #toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 60;
+    display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .toast { background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } #goals { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18c0 5-4 8-9 8s-9-3-9-8z" fill="#f2c94c"/><circle cx="8.5" cy="9" r="2.4" fill="#fff6e5"/><circle cx="13" cy="8" r="2.4" fill="#fff6e5"/><circle cx="16.5" cy="10" r="2" fill="#fff6e5"/></svg>
+      <span>Nusantara Street Food Tycoon<small>STREET FOOD EMPIRE</small></span>
+    </div>
+    <div class="stat"><b id="stat-day">Day 1</b><span>Day</span></div>
+    <div class="stat"><b id="stat-money">$300</b><span>Cash</span></div>
+    <div class="stat"><b id="stat-profit">+$0 profit</b><span>Total profit</span></div>
+    <div class="stat"><b id="stat-rating">★★★½☆ 3.5</b><span>Rating</span></div>
+    <div class="stat"><b id="stat-customers">0 served</b><span>Customers</span></div>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="btn-sound" type="button">🔊 Sound</button>
+    <button class="icon-btn" id="btn-help" type="button">? Help</button>
+    <button class="icon-btn" id="btn-save" type="button">💾 Save</button>
+    <button class="icon-btn" id="btn-load" type="button">📂 Load</button>
+    <button class="icon-btn" id="btn-reset" type="button">↻ New</button>
+  </header>
+
+  <div id="goals" aria-label="Goals"></div>
+
+  <main>
+    <section id="left">
+      <div class="banner" id="event-banner">Open your first stall, then press Run Day (Space).</div>
+      <div id="street">
+        <div id="slots" aria-label="Street plots"></div>
+        <div id="lane-wrap">
+          <div id="lane-label">🚶 Customers on the street — they queue, pay, and leave coins</div>
+          <div id="lane"><div id="floats"></div></div>
+        </div>
+        <div id="controls">
+          <button class="btn gold" id="btn-run" type="button">▶ Run Day (Space)</button>
+          <button class="btn ghost" id="btn-speed" type="button">1× speed</button>
+          <button class="btn" id="btn-next" type="button" disabled>Next Day (N)</button>
+          <div id="day-track">
+            <div id="day-label">Day 1 — 0/60</div>
+            <div id="day-bar-wrap"><div id="day-bar"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="ledger-card">
+        <h2>📒 Ledger</h2>
+        <div class="stats-row"><span>Best day: <b id="stat-best">$0</b></span><span id="stat-served">0 served · 0 walked away</span></div>
+        <table>
+          <thead><tr><th>Day</th><th>Revenue</th><th>Costs</th><th>Profit</th><th>Customers</th></tr></thead>
+          <tbody id="ledger-body"><tr><td colspan="5">No days finished yet — run your first day!</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside id="right">
+      <div class="card">
+        <h2>🏪 Build a Stall</h2>
+        <div id="slot-hint">Building into plot 1 — click a plot to change it.</div>
+        <div id="build-list"></div>
+      </div>
+      <div class="card">
+        <h2>👨‍🍳 Staff &amp; Automation</h2>
+        <div id="staff-list"></div>
+      </div>
+      <div class="card">
+        <h2>🚀 Upgrades</h2>
+        <div id="upgrade-list"></div>
+        <div id="landmark-box"></div>
+      </div>
+      <div class="card">
+        <h2>📰 Street News</h2>
+        <div id="log-list"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="overlay" class="hidden"></div>
+<div id="toasts"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
